@@ -42,7 +42,7 @@ def senha_forte(senha):   # Cria uma função que verifica se a senha atende às
     elif senha.isdigit(): # Se a senha tiver números, não aceita.
         return False
 
-    elif "!" not in senha and "@" not in senha and "#" not in senha and "%" not in senha: # verifica se há algum deles
+    elif "!" not in senha and "@" not in senha and "#" not in senha and "%" not in senha: # verifica se pelo menos há algum deles
         return False
 
     elif " " in senha: # não permite espaços na senha
@@ -77,10 +77,6 @@ def usuario_autenticado(): # cria a função que vai verificar se o usuário que
 
         if usuario:
 
-            # Se ATIVO for 1, a conta pode acessar o sistema.
-
-            # Se for 0, a conta está inativa.
-
             if usuario[0] == 1: # 1 = Ativo , se estiver 0 = bloqueado
 
                 return True
@@ -91,19 +87,13 @@ def usuario_autenticado(): # cria a função que vai verificar se o usuário que
 
         cursor.close() # Fecha o cursor depois de consultar o banco.
 
-# PÁGINA INICIAL DO SITE
-
-# Define a rota principal. A barra / representa o início do site.
-
-@app.route("/")
+@app.route("/") # Página inicial do site. Define a rota prinicipal. A barra / representa o início do site.
 
 def landing():
 
     # Abre o arquivo landing.html dentro da pasta templates.
 
-    # Se mudar o nome, o arquivo HTML também precisa existir.
-
-    return render_template("landing.html")
+    return render_template("landing.html") 
 
 
 # ==========================================
@@ -120,19 +110,14 @@ def novo():
 
     # Verifica se o usuário está logado e ativo.
 
-    if not usuario_autenticado():
+    if not usuario_autenticado(): # Verifica se o usuário está logado e ativo, nesse caso se ele não estiver autenticado
 
-        # Apaga os dados da sessão para impedir o acesso.
+        session.clear() # apaga os dados da sessão para impedir o acesso
 
-        session.clear()
 
-        # Mostra uma mensagem na página.
+        flash("Precisa estar logado e ativo!", "error") # mostra uma mensagem na página.
 
-        flash("Precisa estar logado e ativo!", "error")
-
-        # Envia o usuário para a página de login.
-
-        return redirect(url_for("login"))
+        return redirect(url_for("login")) # Envia o usuário para a página de login.
 
     # Verifica se o nome do usuário está salvo na sessão.
 
@@ -152,13 +137,7 @@ def novo():
 
     # Abre o inicio.html e envia o nome do usuário para aparecer na página.
 
-    return render_template(
-
-        "inicio.html",
-
-        usuario=session["nome_usuario"]
-
-    )
+    return render_template("inicio.html", usuario=session["nome_usuario"]) 
 
 
 # ==========================================
