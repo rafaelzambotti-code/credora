@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pagina-inicial.css') }}">
+    <title>Página inicial</title>
+</head>
+<body>
+    <header class="header-inicio">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='img/logo_credora.png') }}" alt="Logo credora">
+        </div>
+
+    <form action="{{ url_for('logout') }} " method="post">
+        <button type="submit" class="btn-sair">SAIR</button>
+    </form>
+
+
+    </header>
+
+    <main class="conteudo-principal">
+        <h1>Olá, {{ session["nome_usuario"] }}</h1>
+    </main>
+
+</body>
+</html>

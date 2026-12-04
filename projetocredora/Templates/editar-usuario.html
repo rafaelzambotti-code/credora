@@ -3,10 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{url_for()}}">
-    <title>Document</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/editar-usuario.css') }}">
+    <title>Tela de editar dados do usuário</title>
 </head>
 <body>
-    
+    {% with mensagens = get_flashed_messages (with_categories=true) %}
+    {% if mesagens%}
+        <div class="mensagens">
+            {% for categoria, texto in mensagens %}
+        <div class="alerta alerta-{{categoria}}" role="alert"> {{texto}}</div>
+        {%endfor%}
+        </div>
+        {%endif%}
+        {%endwith%}
+
+        <header>EDITAR USUÁRIO</header>
+
+        <form action="{{url_for (editar_usuario)}}" method="get">
+
+            <div class="campo-grupo">
+                <label>Editar nome</label>
+                <input type="text" name="Nome" placeholder="Insira seu nome (deixe em branco caso não queira editar)">
+
+                <label>Editar senha</label>
+                <input type="password" name="Senha" placeholder="Digite uma nova senha (caso queira permanecer com a mesma, não necessita alterar)">
+
+                <label>Confirmar nova senha</label>
+                <input type="password" name="Confirmar senha" placeholder="Digite a nova senha inserida no campo Editar senha (acima)">
+
+                <label>Editar Receita</label>
+                <input type="number" name="Editar receta" placeholder="Altere a receita caso haja nova alteração de receita" step="0.01">
+                
+                <label>Editar Despesas</label>
+                <input type="number" name="Editar despesas" placeholder="Alterer a despesa caso haja nova alteração de despesa" step="0.01">
+
+                <button class="btn-salvar" type="submit">SALVAR</button>
+            </div>
+        </form>
 </body>
 </html>

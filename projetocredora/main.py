@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, flash, redirect, url_for, session # Importa as
+from flask import Flask, render_template, request, flash, redirect, url_for,  # Importa as
 # ferramentas do Flask para criar páginas, receber dados e controlar o login.
 
 import fdb # Permite conectar o Python ao banco de dados Firebird.
@@ -12,7 +12,7 @@ app.config["SECRET_KEY"] = "Chavesecretasectdgnalibshssddd" # Chave que protege 
 # CONEXÃO COM O BANCO
 
 host = "localhost" # Endereço do servidor. localhost significa que está no próprio computador.
-database = r"D:\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
+database = r"C:\\Users\Aluno\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
 user = "SYSDBA" # Nome do usuário utilizado para entrar no Firebird.
 password = "sysdba" # Senha utilizada para conectar ao Firebird.
 
@@ -135,9 +135,9 @@ def novo():
 
         return redirect(url_for("login"))
 
-    # Abre o inicio.html e envia o nome do usuário para aparecer na página.
 
-    return render_template("inicio.html", usuario=session["nome_usuario"]) 
+    return render_template("pagina-inicial.html", usuario=session["nome_usuario"]) # abre o inicio.html e envia o nome do usuário
+    # para aparecer na página
 
 
 # ==========================================
@@ -152,9 +152,7 @@ def novo():
 
 def pagina_cadastro():
 
-    # Abre a página onde o usuário informa seus dados.
-
-    return render_template("cadastro.html")
+    return render_template("cadastro.html") # abre a página onde ele vai informar seus dados
 
 
 # ==========================================
@@ -163,9 +161,7 @@ def pagina_cadastro():
 
 # ==========================================
 
-# POST significa que esta rota recebe dados enviados pelo formulário.
-
-@app.route("/cadastro", methods=["POST"])
+@app.route("/cadastro", methods=["POST"]) # POST significa que essa rota recebe dados enviados pelo formulário
 
 def cadastro():
     print("Aqui 1")
@@ -191,15 +187,15 @@ def cadastro():
 
         # Verifica se a senha e a confirmação são iguais.
 
-    if senha != confirmar_senha:
+    if senha != confirmar_senha: # compara se ambas as senhas são iguais, nesse caso se forem diferentes
         print("Aqui 3")
         # Mostra uma mensagem se as senhas forem diferentes.
 
-        flash("A senha e a confirmação de senha não são iguais!", "error")
+        flash("A senha e a confirmação de senha não são iguais!", "error") # mensagem de erro, senha e confirmação não correspondem
 
         # Volta para a página de cadastro.
 
-        return redirect(url_for("pagina_cadastro"))
+        return redirect(url_for("pagina_cadastro")) # vai para a página de cadastro
 
     # Chama a função senha_forte para verificar a senha.
 
@@ -207,23 +203,16 @@ def cadastro():
         print("Aqui 4")
         # Mostra uma mensagem se a senha for recusada.
 
-        flash(
+        flash ("A senha deve ter pelo menos 8 caracteres, letras maiúsculas, minúsculas, números e um símbolo (! @ # %), sem espaços.", "error")
+        # na mensagem acima, mostra que a senha é fraca, e precisa conter todos esses requisitos
 
-            "A senha deve ter pelo menos 8 caracteres, letras maiúsculas, minúsculas, números e um símbolo (! @ # %), sem espaços.",
-
-            "error"
-
-        )
-        return redirect(url_for("cadastro"))
+        return redirect(url_for("cadastro")) # retorna para cadastro
 
 
-    # Cria um cursor para fazer consultas e alterações no Firebird.
+    cursor = con.cursor() # cria um cursor para fazer consultas e alterações no Firebird.
 
-    cursor = con.cursor()
 
-    # try tenta executar o código e permite tratar erros.
-
-    try:
+    try: # tenta executar o código e permite tratar erros
         print("Aqui 5")
         cursor.execute(""" SELECT ID_USUARIO FROM USUARIO WHERE UPPER(EMAIL) = UPPER(?) """, (email,))
 
@@ -241,33 +230,23 @@ def cadastro():
 
         # float transforma a renda em número com casas decimais.
 
-        receita_mensal = float(receita_mensal)
+        receita_mensal = float(receita_mensal) # float transforma a renda em números com casas decimais
 
         # Faz a mesma conversão com a despesa.
 
-        despesa_mensal = float(despesa_mensal)
+        despesa_mensal = float(despesa_mensal) # 
 
-        # O < 0 verifica se o valor é negativo.
+        if receita_mensal < 0 or despesa_mensal < 0: # verifica se os valores são maiores que 0
 
-        if receita_mensal < 0 or despesa_mensal < 0:
+            flash("Os valores não podem ser negativos nem neutros (0)!", "error") # mostra que o valor não pode ser igual a zero ou menor que zero
 
-            # Mostra o erro se algum valor for negativo.
-
-            flash("Os valores não podem ser negativos!", "error")
-
-            # Volta para o cadastro.
-
-            return redirect(url_for("pagina_cadastro"))
+            return redirect(url_for("pagina_cadastro")) # volta para o cadastro
 
         # ==========================================
 
         # CRIPTOGRAFA A SENHA
 
         # ==========================================
-
-        # Protege a senha com Bcrypt e salva o resultado em hexadecimal.
-
-        # Não guarda a senha original digitada pelo usuário.
 
         senha_hash = bcrypt.generate_password_hash(senha).decode('utf-8')
 
@@ -277,34 +256,23 @@ def cadastro():
 
         # ==========================================
 
-        # INSERT adiciona um novo usuário na tabela USUARIO.
 
+        # INSERT adiciona um novo usuário na tabela USUARIO.
         # Cada ? recebe um valor da lista que vem logo abaixo.
         # RECEITA_MENSAL, DESPESA_MENSAL,
         print("Aqui 7")
 
-        cursor.execute("""
-                    INSERT INTO USUARIO
-                    (NOME, EMAIL, SENHA, RECEITA_MENSAL, DESPESA_MENSAL, TIPO_USUARIO)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-            nome,
-            email,
-            senha_hash,
-            receita_mensal,
-            despesa_mensal,
-            tipo_usuario
-        ))
+        cursor.execute("""INSERT INTO USUARIO (NOME, EMAIL, SENHA, RECEITA_MENSAL, DESPESA_MENSAL, TIPO_USUARIO)
+                     VALUES (?, ?, ?, ?, ?, ?) """, 
+                     ( nome, email, senha_hash, receita_mensal, despesa_mensal, tipo_usuario ))
 
-        con.commit()
+        con.commit() # grava as alterações (inserção) no banco
         print("Aqui 9")
         # Mostra uma mensagem de sucesso.
 
-        flash("Cadastro realizado com sucesso!", "success")
+        flash("Cadastro realizado com sucesso!", "success") # mostra mensagem de sucesso (foi cadastrado)
 
-        # Abre a página de login.
-
-        return redirect(url_for("login"))
+        return redirect(url_for("login")) # abre a página de login
 
     # Se a renda ou despesa não puder ser convertida para número.
 
@@ -312,39 +280,30 @@ def cadastro():
 
         # Cancela alterações pendentes no banco.
 
-        con.rollback()
+        con.rollback() # não gravou no banco, caso haja algum problema
 
-        # Mostra uma mensagem explicando o erro.
-
-        flash("Digite valores válidos para renda e despesas.", "error")
+        flash("Digite valores válidos para renda e despesas.", "error") # mostra mensagem de erro (nesse caso só podem valores válidos)
 
         # Volta para o cadastro.
 
-        return redirect(url_for("cadastro"))
+        return redirect(url_for("cadastro")) # volta para cadastro
 
-    # Trata outros erros que acontecerem durante o cadastro.
+    # Trata outros erros que podem acontecer durante o cadastro.
 
     except Exception as e:
 
-        # Cancela alterações pendentes.
-
-        con.rollback()
+        con.rollback() # cancela alterações pendentes
 
         # Mostra o erro encontrado.
 
-        flash(f"Erro ao cadastrar: {e}", "error")
+        flash(f"Erro ao cadastrar: {e}", "error") # mostra o erro encontrado 
 
-        # Volta para o cadastro.
+        return redirect(url_for("cadastro")) # volta para o cadastro
 
-        return redirect(url_for("cadastro"))
-
-    # O finally executa no final, mesmo se acontecer erro.
 
     finally:
 
-        # Fecha o cursor para terminar a consulta.
-
-        cursor.close()
+        cursor.close() # fecha o cursor para terminar a consulta 
 
 
 # ==========================================
@@ -353,9 +312,8 @@ def cadastro():
 
 # ==========================================
 
-# Define o endereço da página de login.
 
-@app.route("/login")
+@app.route("/login") # endereço da página de login
 
 def login():
 
@@ -372,7 +330,7 @@ def login():
 
 # Recebe os dados enviados pelo formulário de login.
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["POST"]) # recebe os dados enviados pelo formulário de login
 
 def entrar_usuario():
 
@@ -389,32 +347,24 @@ def entrar_usuario():
         
         # Recebe o usuário encontrado na consulta.
 
-        #session["tentativas"] = resultado[0]
+        session["tentativas"] = resultado[0]
         session["tentativas"] = int(resultado[0] or 0) if resultado else 0
 
     # Se chegar a 3 erros nesta sessão, impede novas tentativas.
 
     # Se mudar 3 para 5, serão permitidos até 5 erros.
 
-    if session["tentativas"] >= 3:
+    # if session["tentativas"] >= 3: # são 3 tentativas, se chegar maior que 3 (3 é o maximo permitido)
 
-        flash("Login bloqueado após 3 tentativas!", "error")
+        flash("Login bloqueado após 3 tentativas!", "error") # mostra a mensagem de login bloqueado
 
-        return redirect(url_for("login"))
+        return redirect(url_for("login")) # retorna para login
 
     cursor = con.cursor()
 
     try:
 
-        cursor.execute("""
-
-                       SELECT ID_USUARIO, NOME, SENHA, ATIVO
-
-                       FROM USUARIO
-
-                       WHERE UPPER(EMAIL) = UPPER(?)
-
-                       """, (email,))
+        cursor.execute(""" SELECT ID_USUARIO, NOME, SENHA, ATIVO FROM USUARIO WHERE UPPER(EMAIL) = UPPER(?) """, (email,))
 
 
         usuario = cursor.fetchone() # Recebe o usuário encontrado na consulta.
@@ -579,7 +529,7 @@ def logout():
 
 # Define o endereço da página de edição de perfil.
 
-@app.route("/editar_usuario")
+@app.route("/editar-usuario")
 
 def editar_usuario():
 
@@ -609,17 +559,7 @@ def editar_usuario():
 
         # WHERE garante que pega apenas o usuário com aquele ID.
 
-        cursor.execute("""
-
-                       SELECT ID_USUARIO, NOME, EMAIL,
-
-                              RECEITA_MENSAL, DESPESA_MENSAL, TIPO_USUARIO
-
-                       FROM USUARIO
-
-                       WHERE ID_USUARIO = ?
-
-                       """, (session["id_usuario"],))
+        cursor.execute(""" SELECT ID_USUARIO, NOME, EMAIL, RECEITA_MENSAL, DESPESA_MENSAL, TIPO_USUARIO FROM USUARIO WHERE ID_USUARIO = ? """, (session["id_usuario"],))
 
         # Pega os dados encontrados.
 
@@ -643,13 +583,7 @@ def editar_usuario():
 
         # Abre o editar_usuario.html com os dados da conta.
 
-        return render_template(
-
-            "editar_usuario.html",
-
-            usuario=usuario
-
-        )
+        return render_template( "editar-usuario.html", usuario=usuario)
 
     finally:
 
@@ -672,7 +606,7 @@ def salvar_edicao():
 
     # Impede alterações de usuários deslogados ou inativos.
 
-    if not usuario_autenticado():
+    if not usuario_autenticado(): 
 
         # Encerra a sessão.
 
@@ -686,24 +620,19 @@ def salvar_edicao():
 
         return redirect(url_for("login"))
 
-    # Recebe o nome informado no formulário.
 
-    nome = request.form["nome"]
+    nome = request.form["nome"] # Recebe o nome informado (caso seja alterado)
 
-    # Recebe o e-mail informado.
+    email = request.form["email"] # Recebe o email informado (caso seja alterado)
 
-    email = request.form["email"]
-
-    # Recebe a senha nova, caso a pessoa queira alterar.
-
-    senha = request.form["senha"]
+    senha = request.form["senha"] # recebe a nova senha informada (caso seja alterada)
 
     # Recebe a confirmação de uma nova senha caso inserida
-    confirmar_senha = request.form["confirmar_senha"]
+    confirmar_senha = request.form["confirmar_senha"] # Recebe a confirmação de uma nova senha caso inserida
 
     # Recebe a renda mensal.
 
-    receita_mensal = request.form["renda_mensal"]
+    receita_mensal = request.form["renda_mensal"] # recebe a renda mensal (nova)
 
     # Recebe as despesas mensais.
 
@@ -719,7 +648,7 @@ def salvar_edicao():
 
         # Volta para a edição.
 
-        return redirect(url_for("editar_usuario"))
+        return redirect(url_for("editar-usuario"))
 
     # Verifica se a nova senha e a confirmação são iguais.
 
@@ -733,7 +662,7 @@ def salvar_edicao():
 
         # Volta para a edição sem alterar nada.
 
-        return redirect(url_for("editar_usuario"))
+        return redirect(url_for("editar-usuario"))
 
     # Se digitou uma nova senha, confere se ela é forte.
 
@@ -745,7 +674,7 @@ def salvar_edicao():
 
         # Volta para a edição.
 
-        return redirect(url_for("editar_usuario"))
+        return redirect(url_for("editar-usuario"))
 
 
     # Abre uma consulta ao banco.
@@ -764,17 +693,7 @@ def salvar_edicao():
 
         # <> significa diferente. Assim, ignora o ID de quem está editando.
 
-        cursor.execute("""
-
-                       SELECT ID_USUARIO
-
-                       FROM USUARIO
-
-                       WHERE UPPER(EMAIL) = UPPER(?)
-
-                         AND ID_USUARIO <> ?
-
-                       """, (email, session["id_usuario"]))
+        cursor.execute(""" SELECT ID_USUARIO FROM USUARIO WHERE UPPER(EMAIL) = UPPER(?) AND ID_USUARIO <> ? """, (email, session["id_usuario"]))
 
         # Se encontrar outro usuário com o e-mail, impede salvar.
 
@@ -878,13 +797,7 @@ def salvar_edicao():
 
                         # Impede repetir senhas recentes.
 
-                        flash(
-
-                            "Você não pode reutilizar uma das últimas 3 senhas!",
-
-                            "error"
-
-                        )
+                        flash("Você não pode reutilizar uma das últimas 3 senhas!", "error")
 
                         # Volta para a edição.
 
@@ -894,11 +807,7 @@ def salvar_edicao():
 
             # CRIPTOGRAFA A NOVA SENHA
 
-            # ==========================================
-
-            # Protege a nova senha usando Bcrypt.
-
-            senha_hash = bcrypt.generate_password_hash(senha).decode('utf-8')
+            senha_hash = bcrypt.generate_password_hash(senha).decode('utf-8') # Criptografa e protege a senha usando bcrypt
             # ==========================================
 
             # ATUALIZA OS DADOS E O HISTÓRICO
@@ -913,43 +822,9 @@ def salvar_edicao():
 
             # A senha nova entra no campo SENHA.
 
-            cursor.execute("""
+            cursor.execute(""" UPDATE USUARIO SET NOME = ?, EMAIL = ?, SENHA_ANTERIOR3 = SENHA_ANTERIOR2, SENHA_ANTERIOR2 = SENHA_ANTERIOR1, SENHA_ANTERIOR1 = SENHA, SENHA = ?, RECEITA_MENSAL = ?, DESPESA_MENSAL = ? WHERE ID_USUARIO = ? """, (nome, email, senha_hash, receita_mensal, despesa_mensal, session["id_usuario"]))
 
-                           UPDATE USUARIO
-
-                           SET NOME = ?,
-
-                               EMAIL = ?,
-
-                               SENHA_ANTERIOR3 = SENHA_ANTERIOR2,
-
-                               SENHA_ANTERIOR2 = SENHA_ANTERIOR1,
-
-                               SENHA_ANTERIOR1 = SENHA,
-
-                               SENHA = ?,
-
-                               RECEITA_MENSAL = ?,
-
-                               DESPESA_MENSAL = ?
-
-                           WHERE ID_USUARIO = ?
-
-                           """, (
-
-                               nome,                  # Novo nome.
-
-                               email,                 # Novo e-mail.
-
-                               senha_hash,            # Nova senha protegida.
-
-                               receita_mensal,        # Nova renda mensal.
-
-                               despesa_mensal,        # Nova despesa mensal.
-
-                               session["id_usuario"]  # ID do usuário que será alterado.
-
-                           ))
+        # atualiza o Novo nome, Novo e-mail, nova senha protegida, nova renda mensal, e nova despesa mensal (isso do usuário que está sendo editado)
 
         # Se não digitou uma nova senha.
 
@@ -957,21 +832,7 @@ def salvar_edicao():
 
             # Atualiza os outros dados sem modificar a senha.
 
-            cursor.execute("""
-
-                           UPDATE USUARIO
-
-                           SET NOME = ?,
-
-                               EMAIL = ?,
-
-                               RECEITA_MENSAL = ?,
-
-                               DESPESA_MENSAL = ?
-
-                           WHERE ID_USUARIO = ?
-
-                           """, (
+            cursor.execute(""" UPDATE USUARIO SET NOME = ?, EMAIL = ?, RECEITA_MENSAL = ?, DESPESA_MENSAL = ? WHERE ID_USUARIO = ? """, (
 
                                nome,                  # Nome atualizado.
 
@@ -984,6 +845,7 @@ def salvar_edicao():
                                session["id_usuario"]  # ID de quem está logado.
 
                            ))
+
 
         # ==========================================
 
