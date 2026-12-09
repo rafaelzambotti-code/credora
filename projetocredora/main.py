@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, flash, redirect, url_for,  # Importa as
+from flask import Flask, render_template, request, flash, redirect, url_for, session  # Importa as
 # ferramentas do Flask para criar páginas, receber dados e controlar o login.
 
 import fdb # Permite conectar o Python ao banco de dados Firebird.
@@ -12,20 +12,24 @@ app.config["SECRET_KEY"] = "Chavesecretasectdgnalibshssddd" # Chave que protege 
 # CONEXÃO COM O BANCO
 
 host = "localhost" # Endereço do servidor. localhost significa que está no próprio computador.
-database = r"C:\\Users\Aluno\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
+database = r"C:\Users\Aluno\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
 user = "SYSDBA" # Nome do usuário utilizado para entrar no Firebird.
 password = "sysdba" # Senha utilizada para conectar ao Firebird.
 
 # Cria a conexão com o banco utilizando os dados acima.
 
-con = fdb.connect(host=host,database=database, user=user, password=password) # host indica onde está o servidor, database é o local do arquivo pra gravar os dados, user informa o usuario e password a senha do banco.
+con = fdb.connect(
+    host=host,
+    database=database, 
+    user=user, 
+    password=password) # host indica onde está o servidor, database é o local do arquivo pra gravar os dados, user informa o usuario e password a senha do banco.
 
 
 # VERIFICAÇÃO DE SENHA FORTE
 
 def senha_forte(senha):   # Cria uma função que verifica se a senha atende às regras.
     print(senha)
-    return True #Teste
+    # return True #Teste
 
     if len(senha) < 8: # Se a senha tiver menos de 8 caracteres, não será aceita.
         return False
@@ -317,9 +321,11 @@ def cadastro():
 
 def login():
 
-    session["tentativas"] = 0
+        session["tentativas"] = 0
 
-    return render_template("login.html")
+        return render_template("login.html")
+
+        session["tentativas"] = 0
 
 
 # ==========================================
@@ -338,6 +344,7 @@ def entrar_usuario():
 
     senha = request.form["senha"]
 
+    
     if "tentativas" not in session:
 
         session["tentativas"] = 0
@@ -354,11 +361,11 @@ def entrar_usuario():
 
     # Se mudar 3 para 5, serão permitidos até 5 erros.
 
-    # if session["tentativas"] >= 3: # são 3 tentativas, se chegar maior que 3 (3 é o maximo permitido)
+        if session["tentativas"] >= 3: # são 3 tentativas, se chegar maior que 3 (3 é o maximo permitido)
 
-        flash("Login bloqueado após 3 tentativas!", "error") # mostra a mensagem de login bloqueado
+            flash("Login bloqueado após 3 tentativas!", "error") # mostra a mensagem de login bloqueado
 
-        return redirect(url_for("login")) # retorna para login
+            return redirect(url_for("login")) # retorna para login
 
     cursor = con.cursor()
 
@@ -407,7 +414,7 @@ def entrar_usuario():
 
                 # Guarda o nome para mostrar na página inicial.
 
-                session["nome_usuario"] = nome
+                session["nome_usuario"]
 
                 # Mostra que entrou na conta.
 
@@ -424,26 +431,39 @@ def entrar_usuario():
         # Soma 1 ao contador sempre que o login falha.
 
         session["tentativas"] = session["tentativas"] + 1
+        print('teste 0')
 
-        cursor.execute(""" UPDATE USUARIO SET TENTATIVAS = ? WHERE ID_USUARIO = ? """, (session["tentativas"], id_usuario))
+        if usuario:
+            print('teste 1')
 
-        con.commit()
+            cursor.execute(""" UPDATE USUARIO SET TENTATIVAS = ? WHERE ID_USUARIO = ? """, (session["tentativas"], id_usuario))
+                print('teste 2')
+
+                con.commit()
+                    print('teste 3')
 
 
-        flash(f"Faltam {3 - session['tentativas']} tentativas para bloquear o acesso!", "error")
-        # Confere se atingiu o limite de 3 erros.
+            flash(f"Faltam {3 - session['tentativas']} tentativas para bloquear o acesso!", "error")
+            # Confere se atingiu o limite de 3 erros.
+            print('teste 4')
 
-        if session["tentativas"] >= 3:
+            if session["tentativas"] >= 3:
+                print('teste 5')
 
             # Mostra a mensagem de bloqueio.
 
-            flash("Login bloqueado após 3 tentativas!", "error")
-            cursor.execute(""" UPDATE USUARIO SET ATIVO = ? WHERE ID_USUARIO = ? """, (0, id_usuario))
+                flash("Login bloqueado após 3 tentativas!", "error")
+                    print('teste 6')
 
-            con.commit()
+                cursor.execute(""" UPDATE USUARIO SET ATIVO = ? WHERE ID_USUARIO = ? """, (0, id_usuario))
+                    print('teste 7')
+
+                con.commit()
+                    print( 'teste 8')
         # Se ainda não chegou a 3 erros.
 
         else:
+        print('teste 9')
 
         #    cursor.execute("""
         #        UPDATE USUARIO
@@ -456,32 +476,40 @@ def entrar_usuario():
             # Avisa que os dados estão incorretos.
 
             flash("E-mail ou senha incorretos!", "error")
+            print( 'teste 10')
 
         # Volta para o login.
 
         return redirect(url_for("login"))
+        print( 'teste 11')
 
     # Trata erros durante a consulta.
 
     except Exception as e:
+    print('teste 12')
 
         # Cancela alterações pendentes.
 
         con.rollback()
+        print( 'teste 13')
 
         # Mostra o erro.
 
         flash(f"Ocorreu um erro: {e}", "error")
+        print( 'teste 14')
 
         # Volta para o login.
 
         return redirect(url_for("login"))
+        print( 'teste 15')
 
     finally:
+    print( 'teste 16')
 
         # Fecha o cursor depois de terminar.
 
         cursor.close()
+        print( 'teste 17')
 
 
 # ==========================================
@@ -583,7 +611,7 @@ def editar_usuario():
 
         # Abre o editar_usuario.html com os dados da conta.
 
-        return render_template( "editar-usuario.html", usuario=usuario)
+        return render_template("editar-usuario.html", usuario=usuario)
 
     finally:
 
@@ -749,7 +777,7 @@ def salvar_edicao():
 
                            SELECT SENHA, SENHA_ANTERIOR1,
 
-                                  SENHA_ANTERIOR2, SENHA_ANTERIOR3
+                           SENHA_ANTERIOR2, SENHA_ANTERIOR3
 
                            FROM USUARIO
 
