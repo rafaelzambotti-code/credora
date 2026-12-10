@@ -266,9 +266,7 @@ def cadastro():
         # RECEITA_MENSAL, DESPESA_MENSAL,
         print("Aqui 7")
 
-        cursor.execute("""INSERT INTO USUARIO (NOME, EMAIL, SENHA, RECEITA_MENSAL, DESPESA_MENSAL, TIPO_USUARIO)
-                     VALUES (?, ?, ?, ?, ?, ?) """, 
-                     ( nome, email, senha_hash, receita_mensal, despesa_mensal, tipo_usuario ))
+        cursor.execute("""INSERT INTO USUARIO (NOME, EMAIL, SENHA, RECEITA_MENSAL, DESPESA_MENSAL, TIPO_USUARIO) VALUES (?, ?, ?, ?, ?, ?) """, ( nome, email, senha_hash, receita_mensal, despesa_mensal, tipo_usuario ))
 
         con.commit() # grava as alterações (inserção) no banco
         print("Aqui 9")
@@ -345,27 +343,26 @@ def entrar_usuario():
     senha = request.form["senha"]
 
     
-    if "tentativas" not in session:
+    cursor = con.cursor()
+    cursor.execute(""" SELECT TENTATIVAS FROM USUARIO WHERE UPPER(EMAIL) = UPPER(?) """, (email,))
+    resultado = cursor.fetchone()
+    
+    # Recebe o usuário encontrado na consulta.
+    tentativas = int(resultado[0] or 0) if resultado else 0
 
-        session["tentativas"] = 0
-        cursor = con.cursor()
-        cursor.execute(""" SELECT TENTATIVAS FROM USUARIO WHERE UPPER(EMAIL) = UPPER(?) """, (email,))
-        resultado = cursor.fetchone()
-        
-        # Recebe o usuário encontrado na consulta.
-
-        session["tentativas"] = resultado[0]
-        session["tentativas"] = int(resultado[0] or 0) if resultado else 0
+    print("TENTATIVAS BANCO - ", tentativas)
 
     # Se chegar a 3 erros nesta sessão, impede novas tentativas.
 
     # Se mudar 3 para 5, serão permitidos até 5 erros.
 
-        if session["tentativas"] >= 3: # são 3 tentativas, se chegar maior que 3 (3 é o maximo permitido)
+    if tentativas >= 3: # são 3 tentativas, se chegar maior que 3 (3 é o maximo permitido)
 
-            flash("Login bloqueado após 3 tentativas!", "error") # mostra a mensagem de login bloqueado
+        flash("Login bloqueado após 3 tentativas!", "error") # mostra a mensagem de login bloqueado
 
-            return redirect(url_for("login")) # retorna para login
+        # REALZIA O BLOQUEIO NO BANCO
+
+        return redirect(url_for("login")) # retorna para login
 
     cursor = con.cursor()
 
@@ -403,18 +400,22 @@ def entrar_usuario():
             # Compara a senha digitada com a senha protegida no banco.
 
             if verificar_senha(senha_hash, senha):
+                print("aqui if")
 
                 # Apaga as tentativas erradas anteriores.
 
                 session.clear()
+                print("aqui clear")
 
                 # Guarda o ID para reconhecer quem está logado.
 
                 session["id_usuario"] = id_usuario
+                print("aqui id usuario")
 
                 # Guarda o nome para mostrar na página inicial.
 
-                session["nome_usuario"]
+                session["nome_usuario"] = nome
+                print("aqui nome usuario")
 
                 # Mostra que entrou na conta.
 
@@ -430,86 +431,84 @@ def entrar_usuario():
 
         # Soma 1 ao contador sempre que o login falha.
 
-        session["tentativas"] = session["tentativas"] + 1
-        print('teste 0')
+        tentativas = tentativas + 1
+        print('teste 0 - ', tentativas)
 
         if usuario:
             print('teste 1')
 
-            cursor.execute(""" UPDATE USUARIO SET TENTATIVAS = ? WHERE ID_USUARIO = ? """, (session["tentativas"], id_usuario))
-                print('teste 2')
+            cursor.execute(""" UPDATE USUARIO SET TENTATIVAS = ? WHERE ID_USUARIO = ? """, (tentativas, id_usuario))
+            print("teste 2")
 
-                con.commit()
-                    print('teste 3')
+            con.commit()
+            print("teste3")
 
 
-            flash(f"Faltam {3 - session['tentativas']} tentativas para bloquear o acesso!", "error")
+            flash(f"Faltam {3 - tentativas} tentativas para bloquear o acesso!", "error")
             # Confere se atingiu o limite de 3 erros.
             print('teste 4')
 
-            if session["tentativas"] >= 3:
+
+            if tentativas >= 3:
                 print('teste 5')
 
-            # Mostra a mensagem de bloqueio.
+                # Mostra a mensagem de bloqueio.
 
                 flash("Login bloqueado após 3 tentativas!", "error")
-                    print('teste 6')
+                print('teste6')
 
                 cursor.execute(""" UPDATE USUARIO SET ATIVO = ? WHERE ID_USUARIO = ? """, (0, id_usuario))
-                    print('teste 7')
+                print('teste7')
 
                 con.commit()
-                    print( 'teste 8')
+                print('teste8')
         # Se ainda não chegou a 3 erros.
 
         else:
-        print('teste 9')
+            print('teste 9')
 
-        #    cursor.execute("""
-        #        UPDATE USUARIO
-        #        SET TENTATIVAS = ?
-        #        WHERE ID_USUARIO = ?
-        #    """, (session["tentativas"], session["id_usuario"]))
-
-        #    con.commit()
+            cursor.execute(""" UPDATE USUARIO SET TENTATIVAS = ? WHERE ID_USUARIO = ? """, (session["tentativas"], session["id_usuario"]))
+            
+            con.commit()
+            print('teste 10')
 
             # Avisa que os dados estão incorretos.
 
             flash("E-mail ou senha incorretos!", "error")
-            print( 'teste 10')
+            print( 'teste 11')
 
         # Volta para o login.
 
         return redirect(url_for("login"))
-        print( 'teste 11')
+        print( 'teste 12')
 
     # Trata erros durante a consulta.
 
     except Exception as e:
-    print('teste 12')
+        print('teste 13')
 
         # Cancela alterações pendentes.
 
         con.rollback()
-        print( 'teste 13')
+        print( 'teste 14')
 
         # Mostra o erro.
 
         flash(f"Ocorreu um erro: {e}", "error")
-        print( 'teste 14')
+        print( 'teste 15')
 
         # Volta para o login.
 
         return redirect(url_for("login"))
-        print( 'teste 15')
+        print( 'teste 16')
 
     finally:
-    print( 'teste 16')
+        print( 'teste 17')
 
         # Fecha o cursor depois de terminar.
 
         cursor.close()
-        print( 'teste 17')
+        print( 'teste 18')
 
 
 # ==========================================
@@ -773,17 +772,7 @@ def salvar_edicao():
 
             # Busca a senha atual e as três anteriores no banco.
 
-            cursor.execute("""
-
-                           SELECT SENHA, SENHA_ANTERIOR1,
-
-                           SENHA_ANTERIOR2, SENHA_ANTERIOR3
-
-                           FROM USUARIO
-
-                           WHERE ID_USUARIO = ?
-
-                           """, (session["id_usuario"],))
+            cursor.execute(""" SELECT SENHA, SENHA_ANTERIOR1, SENHA_ANTERIOR2, SENHA_ANTERIOR3 FROM USUARIO WHERE ID_USUARIO = ? """, (session["id_usuario"],))
 
             # Pega os resultados encontrados.
 
@@ -887,7 +876,7 @@ def salvar_edicao():
 
         # Atualiza o nome na sessão para mostrar o nome novo no site.
 
-        session["nome_usuario"] = nome
+        session["nome_usuario"]
 
         # Mostra que os dados foram atualizados.
 
