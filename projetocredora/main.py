@@ -144,9 +144,9 @@ def novo():
     # para aparecer na página
 
 
-# ==========================================
+# ==========================================    ----começar aqui na folha-----
 
-# PÁGINA DE CADASTRO
+# PÁGINA DE CADASTRO                        
 
 # ==========================================
 
@@ -652,16 +652,11 @@ def salvar_edicao():
 
     senha = request.form["senha"] # recebe a nova senha informada (caso seja alterada)
 
-    # Recebe a confirmação de uma nova senha caso inserida
     confirmar_senha = request.form["confirmar_senha"] # Recebe a confirmação de uma nova senha caso inserida
-
-    # Recebe a renda mensal.
 
     receita_mensal = request.form["renda_mensal"] # recebe a renda mensal (nova)
 
-    # Recebe as despesas mensais.
-
-    despesa_mensal = request.form["despesas_mensal"]
+    despesa_mensal = request.form["despesas_mensal"] # recebe as despesas mensais
 
     # Confere se os campos obrigatórios foram preenchidos.
 
