@@ -12,9 +12,9 @@ app.config["SECRET_KEY"] = "Chavesecretasectdgnalibshssddd" # Chave que protege 
 # CONEXÃO COM O BANCO
 
 host = "localhost" # Endereço do servidor. localhost significa que está no próprio computador.
-database = r"C:\Users\Rafael\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
-user = "sysdba" # Nome do usuário utilizado para entrar no Firebird.
-password = "SYSDBA" # Senha utilizada para conectar ao Firebird.
+database = r"C:\Users\Aluno\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
+user = "SYSDBA" # Nome do usuário utilizado para entrar no Firebird.
+password = "sysdba" # Senha utilizada para conectar ao Firebird.
 
 # Cria a conexão com o banco utilizando os dados acima.
 
@@ -419,9 +419,7 @@ def entrar_usuario():
 
                 # Mostra que entrou na conta.
 
-                # Abre a página inicial do usuário.
-
-                return redirect(url_for("novo"))
+                return redirect(url_for("novo")) # Abre a página inicial do usuário
 
         # ==========================================
 
