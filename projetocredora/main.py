@@ -610,7 +610,7 @@ def editar_usuario():
 
         # Abre o editar_usuario.html com os dados da conta.
 
-        return render_template("editar_usuario.html")
+        return render_template("editar_usuario.html", usuario={"nome": usuario[1], "email": usuario[2], "receita_mensal": usuario[3], "despesa_mensal": usuario[4]})
 
     finally:
 
