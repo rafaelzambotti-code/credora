@@ -12,9 +12,9 @@ app.config["SECRET_KEY"] = "Chavesecretasectdgnalibshssddd" # Chave que protege 
 # CONEXÃO COM O BANCO
 
 host = "localhost" # Endereço do servidor. localhost significa que está no próprio computador.
-database = r"C:\Users\Aluno\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
-user = "SYSDBA" # Nome do usuário utilizado para entrar no Firebird.
-password = "sysdba" # Senha utilizada para conectar ao Firebird.
+database = r"C:\Users\Rafael\Desktop\credora\BANCO.FDB" # Caminho do banco. Se mover o arquivo, precisa atualizar esse caminho.
+user = "sysdba" # Nome do usuário utilizado para entrar no Firebird.
+password = "SYSDBA" # Senha utilizada para conectar ao Firebird.
 
 # Cria a conexão com o banco utilizando os dados acima.
 
@@ -556,7 +556,7 @@ def logout():
 
 # Define o endereço da página de edição de perfil.
 
-@app.route("/editar-usuario")
+@app.route("/editar_usuario")
 
 def editar_usuario():
 
@@ -610,7 +610,7 @@ def editar_usuario():
 
         # Abre o editar_usuario.html com os dados da conta.
 
-        return render_template("editar-usuario.html", usuario=usuario)
+        return render_template("editar_usuario.html")
 
     finally:
 
@@ -675,7 +675,7 @@ def salvar_edicao():
 
         # Volta para a edição.
 
-        return redirect(url_for("editar-usuario"))
+        return redirect(url_for("editar_usuario"))
 
     # Verifica se a nova senha e a confirmação são iguais.
 
@@ -689,7 +689,7 @@ def salvar_edicao():
 
         # Volta para a edição sem alterar nada.
 
-        return redirect(url_for("editar-usuario"))
+        return redirect(url_for("editar_usuario"))
 
     # Se digitou uma nova senha, confere se ela é forte.
 
@@ -701,7 +701,7 @@ def salvar_edicao():
 
         # Volta para a edição.
 
-        return redirect(url_for("editar-usuario"))
+        return redirect(url_for("editar_usuario"))
 
 
     # Abre uma consulta ao banco.
